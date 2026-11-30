@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Samajh is a voice-first communication prototype that helps people express what they mean.">
+  <meta name="theme-color" content="#f2f6f4">
+  <title>Samajh — Helping you express what you mean</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H9l-5 4V6.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+          <circle cx="8.5" cy="10" r="1" fill="currentColor"/>
+          <circle cx="12" cy="10" r="1" fill="currentColor"/>
+          <circle cx="15.5" cy="10" r="1" fill="currentColor"/>
+        </svg>
+      </span>
+      <span class="brand-text">
+        <span class="brand-name">Samajh</span>
+        <span class="brand-tag" data-i18n="brandTag">Communication prototype</span>
+      </span>
+    </div>
+
+    <div class="language-field">
+      <label for="language-select" data-i18n="language">Language</label>
+      <div class="select-wrap">
+        <select id="language-select" autocomplete="off">
+          <option value="en">English</option>
+          <option value="te">తెలుగు</option>
+          <option value="hi">हिन्दी</option>
+        </select>
+        <svg class="select-chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="intro" aria-labelledby="app-title">
+      <p class="eyebrow">
+        <span class="eyebrow-dot" aria-hidden="true"></span>
+        <span data-i18n="eyebrow">A calmer way to communicate</span>
+      </p>
+      <h1 id="app-title">Samajh</h1>
+      <p class="tagline" data-i18n="tagline">Helping you express what you mean.</p>
+    </section>
+
+    <div class="workspace">
+      <!-- Live microphone input, with an optional simulated demo mode. -->
+      <section class="panel talk-card" aria-labelledby="talk-title">
+        <div class="card-head">
+          <h2 id="talk-title" data-i18n="talkTitle">Your voice</h2>
+          <span id="mode-chip" class="mode-chip">Live</span>
+        </div>
+
+        <p id="mode-label" class="sr-only" data-i18n="modeGroupLabel">Input mode</p>
+        <div class="voice-mode" role="group" aria-labelledby="mode-label">
+          <button id="mode-live" class="mode-button" type="button" aria-pressed="true">
+            <svg class="mode-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="9" y="3" width="6" height="11" rx="3" stroke="currentColor" stroke-width="1.8"/>
+              <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              <path d="M12 18v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+            <span data-i18n="modeLive">Live microphone</span>
+          </button>
+          <button id="mode-demo" class="mode-button" type="button" aria-pressed="false">
+            <svg class="mode-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 3.5 13.9 9l5.6 1.9-5.6 1.9L12 18.4l-1.9-5.6L4.5 10.9 10.1 9 12 3.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+              <path d="M18.5 15.5v4M16.5 17.5h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+            </svg>
+            <span data-i18n="modeDemo">Demo mode</span>
+          </button>
+        </div>
+        <p class="mode-hint" data-i18n="modeHint">
+          Live uses your browser’s speech recognition. Demo mode only simulates the interaction.
+        </p>
+        <p id="support-note" class="support-note" role="status" aria-live="polite" hidden></p>
+
+        <div class="mic-stage">
+          <button
+            id="mic-button"
+            class="mic-button"
+            type="button"
+            aria-pressed="false"
+            aria-label="Start live microphone"
+            aria-describedby="recording-status"
+          >
+            <svg class="mic-icon mic-icon--mic" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="9" y="3" width="6" height="11" rx="3" stroke="currentColor" stroke-width="1.8"/>
+              <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              <path d="M12 18v3M9 21h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+            <svg class="mic-icon mic-icon--stop" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="7" y="7" width="10" height="10" rx="2.5" fill="currentColor"/>
+            </svg>
+          </button>
+          <p id="mic-label" class="mic-label">Tap to speak</p>
+        </div>
+
+        <p id="recording-status" class="status-pill" role="status" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="status-text">Microphone is off. Tap the button and allow microphone access when your browser asks.</span>
+        </p>
+
+        <div class="transcript" id="transcript-region">
+          <div class="transcript-head">
+            <h3 data-i18n="transcriptTitle">What we heard</h3>
+            <span id="transcript-chip" class="transcript-chip">Live transcript</span>
+          </div>
+          <p id="transcript-text" class="transcript-text" data-empty="true">
+            <span id="transcript-final">Your spoken words will appear here. Tap the microphone to start.</span><span id="transcript-interim" class="transcript-interim"></span>
+          </p>
+          <p id="transcript-announcement" class="sr-only" role="status" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <!-- Suggestions from the transcript, matched against the personal phrase bank. -->
+      <section class="panel suggestions-card" aria-labelledby="suggestions-title">
+        <div class="card-head">
+          <h2 id="suggestions-title" data-i18n="didYouMean">Did you mean?</h2>
+          <span id="suggestions-badge" class="demo-badge" data-i18n="suggestionsWaiting">Waiting for transcript</span>
+        </div>
+        <p id="suggestions-note" class="demo-note" data-i18n="suggestionsNoteWaiting">
+          Speak or use demo mode. Suggestions come from your personal phrase bank and must be confirmed before speaking.
+        </p>
+
+        <div id="suggestion-list" class="suggestion-list" aria-live="polite"></div>
+        <p id="no-match-message" class="no-match-message" hidden></p>
+
+        <button
+          id="none-button"
+          class="none-button"
+          type="button"
+          aria-controls="categories-section"
+          aria-expanded="false"
+        >
+          <span data-i18n="noneOfThese">None of these</span>
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="m5 8 5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </section>
+
+      <!-- Confirmed message: displayed and spoken only after a suggestion is chosen. -->
+      <section class="panel result-card" id="result-section" aria-labelledby="confirmed-title">
+        <div class="card-head">
+          <h2 id="confirmed-title" data-i18n="confirmedTitle">Confirmed message</h2>
+          <span class="result-mark" aria-hidden="true">
+            <svg viewBox="0 0 20 20" fill="none">
+              <path d="m4.5 10.5 3.5 3.5 7.5-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+        </div>
+        <p
+          id="confirmed-text"
+          class="confirmed-text"
+          data-empty="true"
+          aria-live="polite"
+          data-i18n="confirmedEmpty"
+        >Choose a suggestion above to confirm what you want to say.</p>
+
+        <div class="result-footer">
+          <button id="speak-again-button" class="secondary-button" type="button" hidden>
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M11 5 6.5 9H3v6h3.5L11 19V5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+              <path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+            </svg>
+            <span data-i18n="speakAgain">Speak again</span>
+          </button>
+          <p class="audio-hint" data-i18n="audioHint">
+            Audio is played by your browser’s built-in voice. No external service is used.
+          </p>
+        </div>
+        <p id="tts-status" class="tts-status" role="status" aria-live="polite"></p>
+      </section>
+    </div>
+
+    <!-- Revealed by the "None of these" button. Categories are demo content only. -->
+    <section class="panel categories-card" id="categories-section" aria-labelledby="categories-title" hidden>
+      <div class="card-head">
+        <h2 id="categories-title" tabindex="-1" data-i18n="categoriesTitle">Browse by category</h2>
+      </div>
+      <p class="categories-hint" data-i18n="categoriesHint">Choose a category to explore everyday phrases.</p>
+
+      <div class="category-grid" role="group" aria-labelledby="categories-title">
+        <button class="category-button" type="button" data-category="water" aria-pressed="false">
+          <span class="category-icon" aria-hidden="true">💧</span>
+          <span class="category-label" data-i18n="categoryWater">Water</span>
+        </button>
+        <button class="category-button" type="button" data-category="food" aria-pressed="false">
+          <span class="category-icon" aria-hidden="true">🍲</span>
+          <span class="category-label" data-i18n="categoryFood">Food</span>
+        </button>
+        <button class="category-button" type="button" data-category="help" aria-pressed="false">
+          <span class="category-icon" aria-hidden="true">🤝</span>
+          <span class="category-label" data-i18n="categoryHelp">Help</span>
+        </button>
+        <button class="category-button" type="button" data-category="health" aria-pressed="false">
+          <span class="category-icon" aria-hidden="true">💊</span>
+          <span class="category-label" data-i18n="categoryHealth">Health</span>
+        </button>
+        <button class="category-button" type="button" data-category="family" aria-pressed="false">
+          <span class="category-icon" aria-hidden="true">👪</span>
+          <span class="category-label" data-i18n="categoryFamily">Family</span>
+        </button>
+        <button class="category-button" type="button" data-category="dailyNeeds" aria-pressed="false">
+          <span class="category-icon" aria-hidden="true">🧺</span>
+          <span class="category-label" data-i18n="categoryDailyNeeds">Daily needs</span>
+        </button>
+      </div>
+
+      <p id="category-status" class="category-status" role="status" aria-live="polite"></p>
+      <p class="category-note" data-i18n="categoryNote">
+        The phrase bank below shows phrases in this category.
+      </p>
+    </section>
+
+    <!-- Personal phrase bank. Saved in this browser with localStorage. -->
+    <section class="panel phrase-bank-card" id="phrase-bank" aria-labelledby="phrase-bank-title">
+      <div class="card-head">
+        <h2 id="phrase-bank-title" tabindex="-1" data-i18n="phraseBankTitle">Phrase bank</h2>
+        <span id="phrase-count" class="count-chip">20 phrases</span>
+      </div>
+      <p class="phrase-bank-intro" data-i18n="phraseBankIntro">
+        Save the phrases you use often. They stay in this browser on this device.
+      </p>
+
+      <div class="bank-toolbar">
+        <div class="field search-field">
+          <label for="phrase-search" data-i18n="searchLabel">Search phrases</label>
+          <div class="search-wrap">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.8"/>
+              <path d="m16 16 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+            <input id="phrase-search" type="search" autocomplete="off" data-i18n-placeholder="searchPlaceholder" placeholder="Search by phrase or alias">
+            <button id="clear-search" class="clear-search" type="button" hidden aria-label="Clear search" data-i18n-aria-label="clearSearch">
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="m6 6 8 8M14 6l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <button id="add-phrase-button" class="primary-button add-phrase-button" type="button" aria-expanded="false" aria-controls="phrase-form">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <span data-i18n="addPhrase">Add phrase</span>
+        </button>
+      </div>
+
+      <p id="filter-label" class="sr-only" data-i18n="filterLabel">Filter by category</p>
+      <div id="phrase-filter" class="filter-chips" role="group" aria-labelledby="filter-label">
+        <button class="filter-chip" type="button" data-filter-category="all" aria-pressed="true" data-i18n="allCategories">All</button>
+        <button class="filter-chip" type="button" data-filter-category="water" aria-pressed="false" data-i18n="categoryWater">Water</button>
+        <button class="filter-chip" type="button" data-filter-category="food" aria-pressed="false" data-i18n="categoryFood">Food</button>
+        <button class="filter-chip" type="button" data-filter-category="help" aria-pressed="false" data-i18n="categoryHelp">Help</button>
+        <button class="filter-chip" type="button" data-filter-category="health" aria-pressed="false" data-i18n="categoryHealth">Health</button>
+        <button class="filter-chip" type="button" data-filter-category="family" aria-pressed="false" data-i18n="categoryFamily">Family</button>
+        <button class="filter-chip" type="button" data-filter-category="dailyNeeds" aria-pressed="false" data-i18n="categoryDailyNeeds">Daily needs</button>
+      </div>
+
+      <p id="storage-note" class="support-note" role="status" aria-live="polite" hidden></p>
+
+      <form id="phrase-form" class="phrase-form" hidden novalidate>
+        <h3 id="phrase-form-title">Add a phrase</h3>
+        <p id="form-required-hint" class="form-required-hint" data-i18n="requiredHint">
+          English, Telugu and Hindi are required.
+        </p>
+        <div class="form-grid">
+          <div class="field field--wide">
+            <label for="phrase-en">
+              <span data-i18n="fieldEnglish">English phrase</span>
+              <span class="required-mark" aria-hidden="true">*</span>
+            </label>
+            <input id="phrase-en" name="en" type="text" autocomplete="off" maxlength="200" required aria-describedby="form-required-hint">
+          </div>
+          <div class="field">
+            <label for="phrase-te">
+              <span data-i18n="fieldTelugu">Telugu translation</span>
+              <span class="required-mark" aria-hidden="true">*</span>
+            </label>
+            <input id="phrase-te" name="te" type="text" autocomplete="off" maxlength="200" required aria-describedby="form-required-hint">
+          </div>
+          <div class="field">
+            <label for="phrase-hi">
+              <span data-i18n="fieldHindi">Hindi translation</span>
+              <span class="required-mark" aria-hidden="true">*</span>
+            </label>
+            <input id="phrase-hi" name="hi" type="text" autocomplete="off" maxlength="200" required aria-describedby="form-required-hint">
+          </div>
+          <div class="field">
+            <label for="phrase-category">
+              <span data-i18n="fieldCategory">Category</span>
+              <span class="required-mark" aria-hidden="true">*</span>
+            </label>
+            <select id="phrase-category" name="category" required></select>
+          </div>
+          <div class="field field--wide">
+            <label for="phrase-aliases" data-i18n="fieldAliases">Alternative words</label>
+            <input id="phrase-aliases" name="aliases" type="text" autocomplete="off" aria-describedby="aliases-hint">
+            <p id="aliases-hint" class="field-hint" data-i18n="aliasesHint">
+              Separate words with commas, for example: water, thirsty, drink.
+            </p>
+          </div>
+        </div>
+        <p id="form-error" class="form-error" role="alert"></p>
+        <div class="form-actions">
+          <button id="save-phrase-button" class="primary-button" type="submit">Save phrase</button>
+          <button id="cancel-form-button" class="ghost-button" type="button" data-i18n="cancel">Cancel</button>
+        </div>
+      </form>
+
+      <p id="bank-status" class="bank-status" role="status" aria-live="polite"></p>
+      <ul id="phrase-list" class="phrase-list" aria-label="Saved phrases" data-i18n-aria-label="savedPhrasesLabel"></ul>
+      <div id="phrase-empty" class="phrase-empty" hidden>
+        <p id="phrase-empty-title" class="phrase-empty-title">No phrases yet</p>
+        <p id="phrase-empty-body" class="phrase-empty-body">
+          Add your first phrase to start your personal phrase bank.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p data-i18n="footerNote">
+      Samajh is an early prototype. Speech recognition uses your browser and may be imperfect. Phrases you add are saved only in this browser. Phrase matching and personalization are not implemented yet.
+    </p>
+  </footer>
+
+  <script src="matcher.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
