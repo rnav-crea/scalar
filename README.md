@@ -2,200 +2,152 @@
 
 **Helping you express what you mean.**
 
-Samajh is a voice-first communication assistant designed for people with speech difficulties, including people affected by Parkinson's disease, stroke, or cerebral palsy. The goal is to let someone speak in their own way, confirm the intended meaning, and have a clear sentence spoken aloud.
+Samajh is a personalized, voice-first communication assistant prototype for people whose speech may be difficult for others to understand. It converts browser speech-recognition transcripts into possible phrases from a personal phrase bank. The person chooses the intended phrase; only that confirmed phrase is spoken.
 
-> **Prototype status:** this repository contains the Stage 2 frontend.
-> Live microphone capture and a live transcript now work in browsers that support the
-> Web Speech API. Dysarthric speech support, phrase matching, and personalization
-> have **not** been implemented yet. The suggestions on screen are fixed demonstration content.
+> **Safety principle:** Samajh never automatically decides what a person meant or speaks an unconfirmed suggestion. Matching scores are internal ranking values, not confidence or accuracy measurements.
 
----
+## Current implementation
 
-## What currently works
+### Voice input and demo mode
+- Large microphone control with start/stop behaviour.
+- Browser Web Speech API recognition where supported.
+- Interim and final transcript display.
+- English (`en-IN`), Telugu (`te-IN`) and Hindi (`hi-IN`) recognition locale selection.
+- Recognition status and handling for permission, no-speech, network, missing microphone, unsupported browser and language errors.
+- Unsupported browsers fall back to clearly labelled Demo mode.
+- Demo mode uses a sample transcript and does not access the microphone.
 
-- Calm, accessible, mobile-first interface with large touch targets.
-- Language selector for **English**, **Telugu**, and **Hindi**; the interface copy updates immediately.
-- Two clearly separated input modes, shown in a switch above the microphone:
-  - **Live microphone** — real browser speech recognition.
-  - **Demo mode** — a simulation that never uses the microphone.
-- **Live microphone input** using `SpeechRecognition` / `webkitSpeechRecognition`:
-  - the browser asks for microphone permission the first time the microphone is pressed;
-  - the button switches to a **listening** state with a pulsing indicator;
-  - interim words appear while speaking, and final words are kept in the transcript;
-  - pressing the button again stops listening and finishes the transcript.
-- Recognition language follows the language selector (`en-IN`, `te-IN`, `hi-IN`).
-- Understandable messages for permission denied, no speech, unsupported browser,
-  network/recognition failure, missing microphone, and unsupported language.
-- If the browser has no Web Speech API, the app automatically starts in demo mode,
-  shows a short note, disables the live option, and keeps every other feature working.
-- Three clickable demonstration suggestion cards, explicitly labelled **Demo suggestions**.
-- Confirmed message area that appears after a suggestion is selected.
-- Browser text-to-speech for the confirmed sentence, using `speechSynthesis` where available.
-- A **Speak again** button for the confirmed sentence.
-- **None of these** reveals the category section.
-- Six clickable categories: Water, Food, Help, Health, Family, and Daily needs.
-- Graceful fallback if browser speech synthesis is unavailable: the confirmed sentence stays on screen.
+### Personal phrase bank
+- 21 starter phrases across Water, Food, Help, Health, Family and Daily Needs.
+- English, Telugu and Hindi phrase translations.
+- Alternative words/aliases.
+- Add, edit, delete, search and category filtering.
+- Browser `localStorage` persistence with validation and graceful storage-error handling.
+- An emergency/help phrase is included in the Help category.
 
-The application **never speaks recognized speech automatically and never confirms a suggestion by itself**. Audio starts only after the person explicitly selects a suggestion (or presses "Speak again" for an already confirmed sentence). The transcript is display-only.
+### Phrase matching
+- Independent matching engine in `src/matcher.js`.
+- Unicode-aware normalization and tokenization.
+- Matching against all three phrase translations and aliases.
+- Partial-word matching, language-aware ranking and resistance to common-word false positives.
+- Up to three suggestions, deterministic ordering, empty-input and no-match handling.
+- Demo and live transcripts use the same matching path.
 
----
+### Personalization and learning (Stage 3.4)
+- A transcript-to-phrase association is stored only after the user selects that phrase from the current transcript's suggestions.
+- Repeated confirmations increase the association count.
+- Similar future transcripts can receive a small, capped ranking bonus.
+- Stronger conflicting lexical matches are protected from being overridden by learning.
+- Learning history is stored locally in this browser and is capped at 100 records.
+- **Clear learning history** removes learned associations without deleting the phrase bank.
+- Learning never confirms or speaks a phrase automatically.
 
-## Technology stack
+### Confirmation and speech output
+- Suggestion cards are selectable; selection is the explicit confirmation action.
+- Text-to-speech uses the browser's `speechSynthesis` voices when available.
+- English, Telugu and Hindi output depends on voices installed on the device.
+- Speak Again repeats the last confirmed phrase.
+- Active recognition/speech is cancelled where needed to avoid microphone and TTS overlap.
 
-| Part | Technology |
+### Accessibility and responsive design
+- Semantic headings, labels, buttons and form controls.
+- Keyboard-operable controls and visible focus styles.
+- Live regions for transcript, recognition status, confirmation, category and form feedback.
+- High-contrast controls, large touch targets and responsive layouts.
+- Reduced-motion preference is respected.
+
+These are implementation-level accessibility measures, not a substitute for testing with screen readers, switch access, or people with speech and motor disabilities.
+
+## Technology
+
+| Area | Technology |
 | --- | --- |
 | Frontend | HTML, CSS, vanilla JavaScript |
-| Server | Nginx (`nginx:alpine`) |
+| Speech recognition | Browser Web Speech API |
+| Speech output | Browser SpeechSynthesis API |
+| Matching | Local JavaScript matcher (`src/matcher.js`) |
+| Personalization | Local JavaScript module (`src/learning.js`) |
+| Persistence | Browser `localStorage` |
+| Static serving | Nginx |
 | Container | Docker and Docker Compose |
-| Speech output | Browser `speechSynthesis` API |
-| Speech input | Browser Web Speech API (`SpeechRecognition` / `webkitSpeechRecognition`) |
-| Backend / database | None in this stage |
-| External APIs | None |
-| API keys | None |
+| Backend / external API | None required |
 
-There is no build step, package manager, frontend framework, or backend.
-
-### Browser support for live recognition
-
-Live recognition depends on the Web Speech API, which is currently supplied by
-Chromium-based browsers. **Chrome and Edge** are the tested browsers. In Chrome, the
-recognized audio is typically processed by the browser vendor's online speech service,
-so live recognition needs a working internet connection and is **not an offline feature**.
-Firefox and some other browsers do not expose this API; there the app falls back to demo
-mode automatically.
-
----
+There is no build step, package manager, paid API key, backend server or external AI API in this prototype. Browser speech recognition is browser-dependent and may use an online recognition service; it is not guaranteed to work offline and is not specifically trained for dysarthric speech.
 
 ## Project structure
 
 ```text
-samajh/
+scalar-main/
 ├── Dockerfile
 ├── docker-compose.yml
 ├── .env.example
 ├── README.md
-└── src/
-    ├── index.html   # Page structure, mode switch and demonstration content
-    ├── style.css    # Responsive visual design and accessibility styles
-    └── app.js       # Language, modes, recognition, transcript, categories and browser TTS
+├── src/
+│   ├── index.html
+│   ├── style.css
+│   ├── app.js
+│   ├── matcher.js
+│   └── learning.js
+└── tests/
+    ├── matcher.test.js
+    └── learning.test.js
 ```
 
----
+## Run with Docker
 
-## Prerequisites
-
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/) with Docker Compose enabled.
-- A modern browser such as Chrome, Edge, Firefox, or Safari.
-- No Node.js, Python, npm, or API account is required.
-
-Check that Docker is installed:
-
-```bash
-docker --version
-docker compose version
-```
-
----
-
-## Start the application
-
-From the project root (the folder containing `docker-compose.yml`):
+Prerequisites: Docker Desktop (or Docker Engine) and Docker Compose.
 
 ```bash
 docker compose up --build
 ```
 
-Then open:
-
-**http://localhost:3000**
-
-To stop the application, press `Ctrl+C` in the terminal, or run:
+Open [http://localhost:3000](http://localhost:3000). Stop with `Ctrl+C`, or run:
 
 ```bash
 docker compose down
 ```
 
-Because the static files are copied into the image, rebuild after editing the source:
+The container serves static frontend files through Nginx on port 80, mapped to host port 3000. Rebuild after changing source files:
 
 ```bash
 docker compose up --build
 ```
 
-### Environment file
+## Run tests
 
-`.env.example` documents the (currently empty) environment configuration. This stage needs **no API keys or credentials**, so you do not need to copy or edit it. It is included as a safe template for future stages.
+The matcher and learning modules use Node's built-in test dependencies only; no npm install is needed.
 
-### Testing without Docker
+```bash
+node tests/matcher.test.js
+node tests/learning.test.js
+```
 
-The site is plain HTML/CSS/JS. If Docker is unavailable, you can open `src/index.html` directly in a browser to review the interface and interactions. Serving it through any static file server also works. The official supported way to run the project is Docker Compose.
+The matcher tests cover multilingual matching, aliases, partial matches, false-positive resistance, deterministic ranking and result limits. The learning tests cover recording confirmations, repeat counts, similar-transcript ranking, conflict protection and history validation/capping.
 
-### Manually testing live recognition in Chrome
+## Manual test checklist
 
-1. Start the app and open **http://localhost:3000** in Chrome or Edge.
-   Microphone access requires a secure context; `localhost` counts as secure, so no HTTPS setup is needed.
-2. Confirm the voice panel shows **Live** and the **Live microphone** option is selected.
-3. Press the large microphone button. Chrome should ask for microphone permission — choose **Allow**.
-4. Say a sentence in the selected language. Interim words should appear while you speak,
-   and the final text should remain in the **What we heard** box.
-5. Press the microphone again. Listening stops, the transcript stays visible, and the status
-   message confirms that nothing was spoken or confirmed automatically.
-6. Switch the language selector and repeat: the recognition language should follow
-   (`en-IN`, `te-IN`, or `hi-IN`). Switching language stops any active session.
-7. Test the error paths:
-   - block microphone permission in Chrome's site settings and press the microphone again;
-   - press start and stay silent until the browser stops;
-   - try with the network disconnected.
-   Each case should show a clear message, and the microphone should be usable again afterwards.
-8. Choose **Demo mode** and press the microphone. The button simulates recording, but no
-   permission prompt appears and no transcript is created.
-9. Select one of the demo suggestions. Only then should the message be confirmed and
-   read aloud.
-10. For an unsupported-browser check, open the page in Firefox: the app should start in
-    demo mode, show the unsupported note, and keep suggestions, categories, and speech
-    output working.
+1. Start the app in Chrome or Edge at `http://localhost:3000` and grant microphone permission.
+2. Speak in English, Telugu and Hindi separately; check the interim and final transcript.
+3. Stop recording and confirm that suggestions appear without any message being spoken.
+4. Select a suggestion and verify that the selected phrase appears as the confirmed message and is spoken.
+5. Press Speak Again and verify only the confirmed message repeats.
+6. Switch to Demo mode; confirm the sample transcript is labelled as demo and no microphone prompt appears.
+7. Select a suggestion from the demo transcript twice; verify learned history is saved and can affect a similar future match.
+8. Use Clear learning history; verify the phrase bank remains intact.
+9. Browse Help and verify the emergency phrase is available for explicit selection.
+10. Add, edit, search, filter and delete a phrase; reload and verify phrase-bank persistence.
+11. Test keyboard-only operation, visible focus, browser zoom, a mobile viewport and a screen reader.
+12. Test blocked microphone permission, no speech, offline/network failure, unsupported recognition and unavailable speech-synthesis voice.
+13. Run the automated matcher and learning tests above.
 
----
+## Remaining work and limitations
 
-## Current limitations
+- **Real-world speech testing (Stage 5) remains outstanding.** Test with suitable consented recordings and, where possible, feedback from people with speech difficulties. Public datasets such as TORGO require access and licensing checks. Test Telugu and Hindi separately and report limitations honestly.
+- Ordinary browser speech recognition is not validated for dysarthric speech. The app does not guarantee recovery from badly recognized words or understand unrestricted conversational context.
+- The phrase bank and learning history are local to one browser/device; there is no account or cross-device synchronization.
+- Available recognition languages and TTS voices vary by browser, operating system and installed voices.
+- Accessibility has not yet been validated with target users or assistive technology. Conduct usability sessions before claiming accessibility outcomes.
+- GitHub branch protection, pull-request review and issue tracking are team/process tasks; they must be configured in the repository hosting service.
+- Final submission readiness still requires a clean Docker setup test, a demonstration video, and a check against the official hackathon submission rules.
 
-- **Recognition accuracy is not guaranteed.** The browser's speech service may mishear, especially
-  for atypical or unclear speech. No dysarthric speech support has been implemented, and no
-  accuracy figures are claimed.
-- **Live recognition is not offline.** In Chrome the audio is generally sent to the browser
-  vendor's speech service, so it needs a connection and depends on that service.
-- **Browser-dependent behaviour.** Support, available recognition languages, and permission
-  prompts vary. Firefox is not expected to support live recognition.
-- **No phrase matching or personal phrase bank.** The three suggestions are fixed examples,
-  not results generated from the transcript.
-- **No personalization or saved data.** Everything resets when the page reloads.
-- **No backend or database.**
-- **Category buttons only record a selection.** They do not show a phrase list yet.
-- **Voice availability varies by browser and operating system.** A Telugu or Hindi voice may not be installed; the sentence is always shown on screen regardless.
-- **Not yet tested with assistive technology or real users.** It is an early prototype, not a medical or clinical product.
-
----
-
-## Planned development stages
-
-1. ~~Frontend foundation~~ — layout, language selector, demo states, confirmation flow, categories, and browser TTS. **Done.**
-2. ~~Speech capture and recognition~~ — request microphone access, capture speech, and show a real transcript using browser capabilities. **Done for browsers with Web Speech API support.**
-3. **Personal phrase bank and matching** *(next)* — store a user's own phrases (for example in `localStorage`) and suggest up to three matches from the transcript.
-4. **Dysarthric speech support and personalization** — improve matching for unclear speech, learn frequently used phrases, and support confirmation with minimal effort.
-5. **Accessibility and user testing** — test with target users, screen readers, switch access, and different devices; refine touch targets and language/voice behaviour.
-6. **Production hardening** — security headers, caching, logging decisions, and deployment.
-
-Future stages must preserve the core safety rule: **Samajh displays suggestions, but only speaks what the person confirms.**
-
----
-
-## A note on accessibility
-
-The interface uses:
-
-- large primary controls (the microphone is 170px; other main buttons are at least 64px tall);
-- visible focus styles and keyboard-operable buttons;
-- semantic headings, labels, and live regions for status updates;
-- strong text contrast and a reduced-motion preference;
-- plain language and clear demo labelling.
-
-If you find an accessibility problem, please note it before adding new features.
+Samajh is an assistive communication prototype, not a medical device, diagnostic tool or speech therapy system.

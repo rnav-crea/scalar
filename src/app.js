@@ -1,19 +1,13 @@
 "use strict";
 
 /**
- * Samajh — Stage 3.1 frontend
+ * Samajh — core application
  *
- * This file handles:
- * - switching the visible language
- * - live microphone input through the browser Web Speech API
- * - a separate, clearly labelled demo mode
- * - displaying the recognized transcript
- * - a personal phrase bank saved in localStorage
- * - confirming one of the example suggestions or a saved phrase
- * - reading the confirmed sentence with the browser's speech synthesis
+ * Coordinates language selection, browser speech recognition, demo mode,
+ * the locally persisted phrase bank, transcript matching, learned ranking,
+ * explicit user confirmation, and browser text-to-speech.
  *
  * Speech recognition results are never spoken or confirmed automatically.
- * Phrase matching and personalization are not part of this stage.
  */
 
 // All interface copy for the three supported languages.
@@ -180,8 +174,15 @@ const translations = {
     errorLanguage:
       "The selected language may not be supported for recognition in this browser. Try another language or use demo mode.",
     errorGeneric: "Speech recognition stopped unexpectedly. Please try again.",
-    footerNote:
-      "Samajh is an early prototype. Speech recognition uses your browser and may be imperfect. Phrases you add are saved only in this browser. Phrase matching and personalization are not implemented yet."
+    learningSummary: "Personalization learns from phrases you confirm on this device.",
+    clearLearningHistory: "Clear learning history",
+    learningReadError: "Learning history could not be read. Your phrase bank is unchanged.",
+    learningStorageError: "Learning could not be saved in this browser. Check available storage.",
+    learningSessionOnly: "This browser blocks local storage. Learning lasts only until this page is closed.",
+    learningSaved: "Your confirmation was saved on this device to improve future suggestions.",
+    learningCleared: "Learning history cleared. Your phrase bank has not been changed.",
+    learningClearError: "Learning history was cleared for this session, but browser storage could not be updated.",
+    footerNote: "Samajh is an assistive communication prototype. Speech recognition may be imperfect. Your phrase bank and learning history are stored only in this browser on this device. Always confirm a suggestion before it is spoken."
   },
 
   te: {
@@ -349,8 +350,15 @@ const translations = {
       "ఎంచుకున్న భాషకు ఈ బ్రౌజర్‌లో స్పీచ్ రికగ్నిషన్ మద్దతు ఉండకపోవచ్చు. వేరే భాష ప్రయత్నించండి లేదా డెమో మోడ్ ఉపయోగించండి.",
     errorGeneric:
       "స్పీచ్ రికగ్నిషన్ అనుకోకుండా ఆగిపోయింది. మళ్లీ ప్రయత్నించండి.",
-    footerNote:
-      "Samajh ఒక ప్రారంభ ప్రోటోటైప్. స్పీచ్ రికగ్నిషన్ మీ బ్రౌజర్‌ను ఉపయోగిస్తుంది మరియు ఖచ్చితంగా ఉండకపోవచ్చు. మీరు జోడించే పదబంధాలు ఈ బ్రౌజర్‌లో మాత్రమే సేవ్ అవుతాయి. పదబంధ సరిపోలిక మరియు వ్యక్తిగతీకరణ ఇంకా అమలు చేయబడలేదు."
+    learningSummary: "ఈ పరికరంలో మీరు ధృవీకరించిన పదబంధాల ఆధారంగా వ్యక్తిగతీకరణ నేర్చుకుంటుంది.",
+    clearLearningHistory: "నేర్చుకున్న చరిత్రను తొలగించండి",
+    learningReadError: "నేర్చుకున్న చరిత్రను చదవలేకపోయాము. మీ పదబంధాల బ్యాంక్ మారలేదు.",
+    learningStorageError: "ఈ బ్రౌజర్‌లో నేర్చుకున్న సమాచారాన్ని సేవ్ చేయలేకపోయాము.",
+    learningSessionOnly: "ఈ బ్రౌజర్ స్థానిక నిల్వను అనుమతించడం లేదు. ఈ పేజీ తెరిచి ఉన్నంతవరకే నేర్చుకోవడం ఉంటుంది.",
+    learningSaved: "భవిష్యత్ సూచనలను మెరుగుపరచడానికి మీ ధృవీకరణ ఈ పరికరంలో సేవ్ చేయబడింది.",
+    learningCleared: "నేర్చుకున్న చరిత్ర తొలగించబడింది. మీ పదబంధాల బ్యాంక్ మారలేదు.",
+    learningClearError: "ఈ సెషన్‌కు నేర్చుకున్న చరిత్ర తొలగించబడింది, కానీ బ్రౌజర్ నిల్వను నవీకరించలేకపోయాము.",
+    footerNote: "Samajh ఒక సహాయక సంభాషణ ప్రోటోటైప్. స్పీచ్ రికగ్నిషన్‌లో తప్పులు ఉండవచ్చు. మీ పదబంధాల బ్యాంక్ మరియు నేర్చుకున్న చరిత్ర ఈ పరికరంలోని ఈ బ్రౌజర్‌లో మాత్రమే నిల్వ చేయబడతాయి. మాట్లాడే ముందు సూచనను ఎల్లప్పుడూ ధృవీకరించండి."
   },
 
   hi: {
@@ -516,8 +524,15 @@ const translations = {
     errorLanguage:
       "चुनी गई भाषा के लिए इस ब्राउज़र में स्पीच रिकग्निशन समर्थित न हो. दूसरी भाषा आज़माएँ या डेमो मोड का उपयोग करें।",
     errorGeneric: "स्पीच रिकग्निशन अचानक रुक गया. कृपया फिर प्रयास करें।",
-    footerNote:
-      "Samajh एक शुरुआती प्रोटोटाइप है. स्पीच रिकग्निशन आपके ब्राउज़र का उपयोग करता है और सटीक नहीं भी हो सकता है. आपके जोड़े गए वाक्यांश केवल इसी ब्राउज़र में सहेजे जाते हैं. वाक्यांश मिलान और वैयक्तिकरण अभी लागू नहीं किए गए हैं।"
+    learningSummary: "इस डिवाइस पर आपके द्वारा पुष्टि किए गए वाक्यांशों से वैयक्तिकरण सीखता है।",
+    clearLearningHistory: "सीखने का इतिहास साफ़ करें",
+    learningReadError: "सीखने का इतिहास पढ़ा नहीं जा सका। आपका वाक्यांश बैंक अपरिवर्तित है।",
+    learningStorageError: "इस ब्राउज़र में सीखने का डेटा सहेजा नहीं जा सका।",
+    learningSessionOnly: "यह ब्राउज़र लोकल स्टोरेज की अनुमति नहीं देता। सीखना केवल यह पेज खुला रहने तक रहेगा।",
+    learningSaved: "भविष्य के सुझाव बेहतर बनाने के लिए आपकी पुष्टि इस डिवाइस पर सहेजी गई।",
+    learningCleared: "सीखने का इतिहास साफ़ कर दिया गया। आपका वाक्यांश बैंक नहीं बदला है।",
+    learningClearError: "इस सत्र के लिए सीखने का इतिहास साफ़ हुआ, लेकिन ब्राउज़र स्टोरेज अपडेट नहीं हो सका।",
+    footerNote: "Samajh एक सहायक संचार प्रोटोटाइप है। स्पीच रिकग्निशन में गलती हो सकती है। आपका वाक्यांश बैंक और सीखने का इतिहास केवल इसी डिवाइस के इस ब्राउज़र में सहेजे जाते हैं। बोलने से पहले सुझाव की पुष्टि हमेशा करें।"
   }
 };
 
@@ -549,6 +564,8 @@ const categoryIcons = {
 };
 
 const PHRASE_STORAGE_KEY = "samajh.phraseBank.v1";
+const PHRASE_MIGRATION_KEY = "samajh.phraseBank.migration.emergency.v1";
+const LEARNING_STORAGE_KEY = "samajh.learning.v1";
 const starterPhrases = [
   { id: "s-water-1", category: "water", translations: { en: "I want water.", te: "నాకు నీళ్లు కావాలి.", hi: "मुझे पानी चाहिए।" }, aliases: ["water", "thirsty", "drink"] },
   { id: "s-water-2", category: "water", translations: { en: "Please give me some more water.", te: "దయచేసి నాకు ఇంకొంచెం నీళ్లు ఇవ్వండి.", hi: "कृपया मुझे थोड़ा और पानी दीजिए।" }, aliases: ["more water", "another glass"] },
@@ -560,6 +577,7 @@ const starterPhrases = [
   { id: "s-help-2", category: "help", translations: { en: "Please come here.", te: "దయచేసి ఇక్కడికి రండి.", hi: "कृपया यहाँ आइए।" }, aliases: ["come here", "come"] },
   { id: "s-help-3", category: "help", translations: { en: "I do not understand.", te: "నాకు అర్థం కాలేదు.", hi: "मुझे समझ नहीं आया।" }, aliases: ["don't understand", "confused"] },
   { id: "s-help-4", category: "help", translations: { en: "Please wait a moment.", te: "దయచేసి ఒక క్షణం ఆగండి.", hi: "कृपया एक पल रुकिए।" }, aliases: ["wait", "one moment"] },
+  { id: "s-help-emergency", category: "help", translations: { en: "This is an emergency. Please get help.", te: "ఇది అత్యవసర పరిస్థితి. దయచేసి సహాయం చేయండి.", hi: "यह आपातकालीन स्थिति है। कृपया मदद बुलाएँ।" }, aliases: ["emergency", "urgent help", "call emergency services"] },
   { id: "s-health-1", category: "health", translations: { en: "I need my medicine.", te: "నాకు నా మందు కావాలి.", hi: "मुझे मेरी दवा चाहिए।" }, aliases: ["medicine", "pills"] },
   { id: "s-health-2", category: "health", translations: { en: "I am in pain.", te: "నాకు నొప్పిగా ఉంది.", hi: "मुझे दर्द हो रहा है।" }, aliases: ["pain", "hurting"] },
   { id: "s-health-3", category: "health", translations: { en: "I feel dizzy.", te: "నాకు తల తిరుగుతోంది.", hi: "मुझे चक्कर आ रहा है।" }, aliases: ["dizzy", "lightheaded"] },
@@ -577,7 +595,7 @@ const SpeechRecognitionConstructor =
   window.SpeechRecognition || window.webkitSpeechRecognition || null;
 const isSpeechRecognitionSupported = Boolean(SpeechRecognitionConstructor);
 
-// Interface state. Nothing is saved between page reloads in this prototype.
+// Interface state. Phrase bank and learning history are stored locally on this device.
 const state = {
   language: "en",
   inputMode: "live", // "live" or "demo"
@@ -590,6 +608,7 @@ const state = {
   confirmedPhraseId: null,
   selectedCategoryKey: null,
   phrases: [],
+  learningHistory: [],
   phraseFilter: "all",
   phraseSearch: "",
   editingPhraseId: null,
@@ -642,6 +661,8 @@ const phraseFilterButtons = Array.from(
   document.querySelectorAll(".filter-chip[data-filter-category]")
 );
 const storageNote = document.getElementById("storage-note");
+const clearLearningButton = document.getElementById("clear-learning-button");
+const learningStatus = document.getElementById("learning-status");
 const phraseForm = document.getElementById("phrase-form");
 const phraseFormTitle = document.getElementById("phrase-form-title");
 const phraseEnInput = document.getElementById("phrase-en");
@@ -1300,6 +1321,24 @@ function persistPhrases() {
   }
 }
 
+/** Add the emergency phrase once to phrase banks created by older versions. */
+function migrateEmergencyPhrase() {
+  if (state.phrases.some((phrase) => phrase.id === "s-help-emergency")) return;
+  const emergency = starterPhrases.find((phrase) => phrase.id === "s-help-emergency");
+  if (!emergency) return;
+  if (!state.storageAvailable) {
+    state.phrases.push(sanitizePhrase(emergency));
+    return;
+  }
+  try {
+    if (window.localStorage.getItem(PHRASE_MIGRATION_KEY) === "done") return;
+    state.phrases.push(sanitizePhrase(emergency));
+    if (persistPhrases()) window.localStorage.setItem(PHRASE_MIGRATION_KEY, "done");
+  } catch (error) {
+    // Leave the existing phrase bank intact if browser storage is unavailable.
+  }
+}
+
 function getPhraseById(id) {
   return state.phrases.find((phrase) => phrase.id === id) || null;
 }
@@ -1688,6 +1727,57 @@ function showStorageNotes() {
 }
 
 /* --------------------------------------------------------------------------
+   Local personalization history
+   -------------------------------------------------------------------------- */
+
+function loadLearningHistory() {
+  if (!state.storageAvailable) return;
+  try {
+    const raw = window.localStorage.getItem(LEARNING_STORAGE_KEY);
+    state.learningHistory = raw ? window.SamajhLearning.sanitize(JSON.parse(raw)) : [];
+  } catch (error) {
+    state.learningHistory = [];
+    learningStatus.textContent = getCopy().learningReadError;
+  }
+}
+
+function persistLearningHistory() {
+  if (!state.storageAvailable) {
+    learningStatus.textContent = getCopy().learningSessionOnly;
+    return;
+  }
+  try {
+    window.localStorage.setItem(LEARNING_STORAGE_KEY, JSON.stringify(state.learningHistory));
+  } catch (error) {
+    learningStatus.textContent = getCopy().learningStorageError;
+  }
+}
+
+function learnFromConfirmation(phraseId) {
+  const transcript = state.liveTranscript;
+  // Only learn from a phrase chosen from the current transcript suggestions.
+  // Category browsing and manually selecting a bank phrase must not create a false association.
+  if (!transcript || !state.transcriptSource || !window.SamajhLearning ||
+      !state.matchedSuggestions.some((item) => item.phraseId === phraseId)) return;
+  state.learningHistory = window.SamajhLearning.recordConfirmation(
+    state.learningHistory, transcript, phraseId, Date.now()
+  );
+  persistLearningHistory();
+  learningStatus.textContent = getCopy().learningSaved;
+}
+
+function clearLearningHistory() {
+  state.learningHistory = [];
+  try {
+    window.localStorage.removeItem(LEARNING_STORAGE_KEY);
+    learningStatus.textContent = getCopy().learningCleared;
+  } catch (error) {
+    learningStatus.textContent = getCopy().learningClearError;
+  }
+  if (state.liveTranscript) runTranscriptMatching(state.liveTranscript, state.transcriptSource);
+}
+
+/* --------------------------------------------------------------------------
    Suggestion matching
    -------------------------------------------------------------------------- */
 
@@ -1804,10 +1894,13 @@ function runTranscriptMatching(transcript, source) {
       throw new Error("Matcher unavailable");
     }
 
-    const results = window.SamajhMatcher.matchPhrases(cleanTranscript, state.phrases, {
+    const lexicalResults = window.SamajhMatcher.matchPhrases(cleanTranscript, state.phrases, {
       selectedLanguage: state.language,
       maxResults: 3
     });
+    const results = window.SamajhLearning
+      ? window.SamajhLearning.rankWithLearning(lexicalResults, cleanTranscript, state.learningHistory)
+      : lexicalResults;
 
     const seen = new Set();
     const safeResults = [];
@@ -1954,6 +2047,7 @@ function confirmPhrase(phraseId) {
   }
 
   state.confirmedPhraseId = phraseId;
+  learnFromConfirmation(phraseId);
   updateConfirmedMessage();
   revealResult();
   speakConfirmedMessage();
@@ -2158,6 +2252,7 @@ categoryButtons.forEach((button) => {
 });
 
 speakAgainButton.addEventListener("click", speakConfirmedMessage);
+clearLearningButton.addEventListener("click", clearLearningHistory);
 
 phraseSearchInput.addEventListener("input", (event) => {
   state.phraseSearch = event.target.value;
@@ -2205,4 +2300,6 @@ if (!isSpeechRecognitionSupported) {
 
 state.storageAvailable = isLocalStorageAvailable();
 loadPhrases();
+migrateEmergencyPhrase();
+loadLearningHistory();
 applyLanguage(languageSelect.value || "en");

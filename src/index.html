@@ -266,6 +266,11 @@
         <button class="filter-chip" type="button" data-filter-category="dailyNeeds" aria-pressed="false" data-i18n="categoryDailyNeeds">Daily needs</button>
       </div>
 
+      <div class="learning-tools">
+        <p id="learning-summary" class="field-hint" data-i18n="learningSummary">Personalization learns from phrases you confirm on this device.</p>
+        <button id="clear-learning-button" class="ghost-button" type="button" data-i18n="clearLearningHistory">Clear learning history</button>
+      </div>
+      <p id="learning-status" class="bank-status" role="status" aria-live="polite"></p>
       <p id="storage-note" class="support-note" role="status" aria-live="polite" hidden></p>
 
       <form id="phrase-form" class="phrase-form" hidden novalidate>
@@ -330,11 +335,12 @@
 
   <footer class="site-footer">
     <p data-i18n="footerNote">
-      Samajh is an early prototype. Speech recognition uses your browser and may be imperfect. Phrases you add are saved only in this browser. Phrase matching and personalization are not implemented yet.
+      Samajh is an assistive communication prototype. Speech recognition may be imperfect. Your phrase bank and learning history are stored only in this browser on this device. Always confirm a suggestion before it is spoken.
     </p>
   </footer>
 
   <script src="matcher.js" defer></script>
+  <script src="learning.js" defer></script>
   <script src="app.js" defer></script>
 </body>
 </html>

@@ -963,6 +963,17 @@ svg {
   padding-left: 42px;
 }
 
+/* Hide the browser's default search clear button */
+.search-wrap input[type="search"]::-webkit-search-cancel-button,
+.search-wrap input[type="search"]::-webkit-search-decoration,
+.search-wrap input[type="search"]::-webkit-search-results-button,
+.search-wrap input[type="search"]::-webkit-search-results-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
+}
+
+
 .search-icon {
   position: absolute;
   top: 50%;
@@ -1500,4 +1511,23 @@ svg {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Local learning controls */
+.learning-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 18px 0 8px;
+}
+
+.learning-tools .field-hint {
+  margin: 0;
+  flex: 1 1 240px;
+}
+
+#learning-status:empty {
+  display: none;
 }
